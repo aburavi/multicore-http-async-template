@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    networks:
+      - appai
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  app:
+    build: ./
+    container_name: app
+    env_file:
+      - env.sample
+    volumes:
+      - ./app:/app
+    restart: unless-stopped
+    command: /start.sh
+    ports:
+      - 8000:8080
+    networks:
+      - appai
+
+volumes:
+  db_data:
+
+networks:
+  appai:
+    driver: bridge
+    
