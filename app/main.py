@@ -1,26 +1,25 @@
-from fastapi import FastAPI
-from config import settings
-from api.v1.endpoints import router as v1_router
+import os
+import structlog
+from sqlalchemy.ext.asyncio import create_async_engine
 
-app = FastAPI(
-    title=settings.APP_NAME,
-    debug=settings.DEBUG,
+from app.repositories import PingRepository
+from app.services.ping import PingService
+from app.config import settings
+from app.apis.v1.endpoints import Api
+
+POSTGRES_DB_URI = f"postgresql+asyncpg://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}@{settings.POSTGRES_SERVER}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DATABASE}"
+
+dbengine = create_async_engine(
+    POSTGRES_DB_URI,
+    echo=False,  # set it to True if you wanna know what sqlalchemy did
+    pool_size=100,
+    max_overflow=200,
+    pool_recycle=300,
+    pool_pre_ping=True,
+    pool_use_lifo=True,
 )
+logger = structlog.get_logger("sample-app")
 
-# Include routers
-app.include_router(v1_router)
-
-@app.get("/")
-async def root():
-    return {"message": "Welcome to FastAPI + Gunicorn + Uvicorn Template!"}
-
-# Optional: For Gunicorn to find the app
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(
-        "main:app",
-        host=settings.HOST,
-        port=settings.PORT,
-        reload=settings.RELOAD,
-        workers=1 if settings.RELOAD else settings.MAX_WORKERS,
-    )
+apirepo = PingRepository(dbengine, logger)
+apisvc = PingService(apirepo, logger)
+api = Api(apisvc)

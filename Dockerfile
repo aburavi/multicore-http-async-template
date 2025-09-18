@@ -12,7 +12,7 @@ COPY ./app /app
 
 COPY ./env.sample /.env
 
-COPY ./start-dev.sh /start.sh
+COPY ./start.sh /start.sh
 RUN chmod +x /start.sh
 
 COPY ./start-reload.sh /start-reload.sh

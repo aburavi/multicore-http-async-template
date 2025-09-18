@@ -1,0 +1,3 @@
+from .pingmodel import (
+    ModelPing
+)

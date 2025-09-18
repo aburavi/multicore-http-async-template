@@ -4,7 +4,7 @@ import json
 from app.config import settings
 import multiprocessing
 
-# Bind to all interfaces on port 8000 (adjust as needed)
+# Bind to all interfaces on port 8080 (adjust as needed)
 bind = f"{settings.HOST}:{settings.PORT}"
 
 # Number of workers: (2 * cores) + 1 is a common formula for optimal performance

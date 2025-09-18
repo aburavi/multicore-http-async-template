@@ -2,7 +2,7 @@
 set -e
 
 if [ -f app/main.py ]; then
-    DEFAULT_MODULE_NAME=app.main:app
+    DEFAULT_MODULE_NAME=app.main:helloapi
 fi
 MODULE_NAME=${MODULE_NAME:-$DEFAULT_MODULE_NAME}
 VARIABLE_NAME=${VARIABLE_NAME:-app}
@@ -25,5 +25,4 @@ else
 fi
 
 # Start Gunicorn for deployment
-exec gunicorn -k "$WORKER_CLASS" -c "$GUNICORN_CONF" "$APP_MODULE"
-
+exec gunicorn -k "$WORKER_CLASS" -c "$GUNICORN_CONF" -b "0.0.0.0:8080" app.main:api
