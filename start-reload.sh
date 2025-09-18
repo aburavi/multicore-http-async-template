@@ -2,11 +2,11 @@
 set -e
 
 if [ -f app/main.py ]; then
-    DEFAULT_MODULE_NAME=app.main:helloapi
+    DEFAULT_MODULE_NAME=app.main
 fi
 
 MODULE_NAME=${MODULE_NAME:-$DEFAULT_MODULE_NAME}
-VARIABLE_NAME=${VARIABLE_NAME:-app}
+VARIABLE_NAME=${VARIABLE_NAME:-api}
 export APP_MODULE=${APP_MODULE:-"$MODULE_NAME:$VARIABLE_NAME"}
 
 HOST=${API_HTTP_HOST:-0.0.0.0}
@@ -24,4 +24,4 @@ else
 fi
 
 # Start Uvicorn with live reload for development
-exec uvicorn --reload --host $HOST --port $PORT --log-level $LOG_LEVEL app.main:api
+exec uvicorn --reload --host $HOST --port $PORT --log-level $LOG_LEVEL "$APP_MODULE"
